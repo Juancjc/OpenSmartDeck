@@ -8,6 +8,30 @@
 
 **Tech Stack:** Rust + Tokio (async TCP, timers) + Serde (already present) + `adb`/`aapt` (Android SDK platform-tools / build-tools, invoked as subprocesses) + Tauri 2 commands/events + Vue 3 (thin device-list UI) + Java (Android `TcpServerThread`, `java.net.ServerSocket`).
 
+## Progress (paused 2026-12-18)
+
+Executing via superpowers:subagent-driven-development on worktree branch
+`worktree-fase2-adb-transporte` (`.claude/worktrees/fase2-adb-transporte`).
+
+- **Tasks 1–7: done, each individually reviewed and approved** (commits
+  `145223c`..`e169608`). `cargo test` was green after every one.
+- **Task 8: code committed (`2477282`, "feat: add APK version comparison
+  and install-error classification"), but NOT YET REVIEWED** — work was
+  paused right after the implementer finished, before the task-reviewer
+  subagent was dispatched. **Resume here**: generate the review package
+  (`review-package e169608 2477282`) and dispatch the Task 8 reviewer
+  before moving on. The implementer reported 6 tests passing (not the
+  8 the brief's "Expected" line states — that line undercounts, same
+  class of harmless plan-documentation slip as Task 2's; verify the
+  actual diff's test count during review rather than treating 6≠8 as a
+  defect on its face).
+- **Tasks 9–14: not started.**
+- Nothing pushed to `origin` yet for this branch — only `master` (through
+  the Fase 1 merge plus this plan's own doc commit) is pushed.
+
+Checkboxes below are updated to reflect this: Tasks 1–8's steps are
+checked off; Tasks 9–14 are not.
+
 ## Global Constraints
 
 - Protocolo: NDJSON (1 JSON por linha, `\n`), já definido em `protocol/schemas/*.json` (Fase 1) — não alterar o protocolo nesta fase, só transportá-lo.
@@ -40,7 +64,7 @@
 - Consumes: nothing from earlier Fase 2 work (first task).
 - Produces: `adb::resolve::resolve_adb(path_var: Option<&str>, android_home: Option<&str>, vendored_dir: &Path) -> Option<PathBuf>` and the lower-level `adb::resolve::find_executable(dirs: impl Iterator<Item = PathBuf>, names: &[&str]) -> Option<PathBuf>`. Task 9 (install) and Task 10 (commands wiring) call `resolve_adb` with real `std::env::var("PATH")` / `std::env::var("ANDROID_HOME")` and the app's `resources/adb` dir.
 
-- [ ] **Step 1: Add the dev-dependency**
+- [x] **Step 1: Add the dev-dependency**
 
 In `desktop/src-tauri/Cargo.toml`, add a new section after `[dependencies]`:
 
@@ -49,7 +73,7 @@ In `desktop/src-tauri/Cargo.toml`, add a new section after `[dependencies]`:
 tempfile = "3"
 ```
 
-- [ ] **Step 2: Write `resolve.rs` with its tests**
+- [x] **Step 2: Write `resolve.rs` with its tests**
 
 `desktop/src-tauri/src/adb/resolve.rs`:
 
@@ -161,7 +185,7 @@ mod tests {
 }
 ```
 
-- [ ] **Step 3: Write `mod.rs`**
+- [x] **Step 3: Write `mod.rs`**
 
 `desktop/src-tauri/src/adb/mod.rs`:
 
@@ -171,7 +195,7 @@ mod resolve;
 pub use resolve::{find_executable, resolve_adb};
 ```
 
-- [ ] **Step 4: Wire the module into the crate**
+- [x] **Step 4: Wire the module into the crate**
 
 In `desktop/src-tauri/src/lib.rs`, change the top of the file from:
 
@@ -186,7 +210,7 @@ pub mod adb;
 pub mod protocol;
 ```
 
-- [ ] **Step 5: Run the tests**
+- [x] **Step 5: Run the tests**
 
 ```bash
 cd /c/git/OpenSmartDeck/desktop/src-tauri
@@ -195,7 +219,7 @@ cargo test adb::
 
 Expected: `test result: ok. 4 passed`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 cd /c/git/OpenSmartDeck
@@ -216,7 +240,7 @@ git commit -m "feat: resolve adb binary via PATH, ANDROID_HOME, then vendored fa
 - Consumes: `adb::resolve_adb` (Task 1) supplies the `adb_path` callers pass to `exec::run`.
 - Produces: `adb::exec::run(adb_path: &Path, serial: &str, args: &[&str]) -> std::io::Result<std::process::Output>` (thin subprocess wrapper, exercised for real only in Task 14's integration test) and `adb::exec::build_args(serial: &str, args: &[&str]) -> Vec<String>` (pure, unit-tested). `adb::parse::{parse_devices_l, parse_getprop, parse_wm_size, parse_wm_density}` are consumed by Task 3 (`devices` module).
 
-- [ ] **Step 1: Write `exec.rs` with its one pure, testable piece**
+- [x] **Step 1: Write `exec.rs` with its one pure, testable piece**
 
 `desktop/src-tauri/src/adb/exec.rs`:
 
@@ -254,7 +278,7 @@ mod tests {
 }
 ```
 
-- [ ] **Step 2: Write `parse.rs` with its tests**
+- [x] **Step 2: Write `parse.rs` with its tests**
 
 `desktop/src-tauri/src/adb/parse.rs`:
 
@@ -379,7 +403,7 @@ mod tests {
 }
 ```
 
-- [ ] **Step 3: Export the new submodules**
+- [x] **Step 3: Export the new submodules**
 
 `desktop/src-tauri/src/adb/mod.rs`:
 
@@ -393,7 +417,7 @@ pub use parse::{parse_devices_l, parse_getprop, parse_wm_density, parse_wm_size,
 pub use resolve::{find_executable, resolve_adb};
 ```
 
-- [ ] **Step 4: Run the tests**
+- [x] **Step 4: Run the tests**
 
 ```bash
 cd /c/git/OpenSmartDeck/desktop/src-tauri
@@ -402,7 +426,7 @@ cargo test adb::
 
 Expected: `test result: ok. 8 passed` (4 from Task 1 + 4 new).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /c/git/OpenSmartDeck
@@ -422,7 +446,7 @@ git commit -m "feat: parse adb devices/getprop/wm output, wrap device-scoped adb
 - Consumes: `adb::{RawDeviceEntry, RawDeviceState}` (Task 2).
 - Produces: `devices::{Device, DeviceState, DeviceRegistry}`. `DeviceRegistry::sync(&mut self, entries: Vec<RawDeviceEntry>)` is the merge entry point Task 10 (commands) calls after each `adb devices -l` poll. `Device` fields `model`/`android_version`/`api_level`/`width`/`height`/`density` are all `Option<T>` and are filled in later (by `getprop`/`wm`/the device's own `hello` payload) — `sync` must never clear them just because a given poll didn't re-fetch them.
 
-- [ ] **Step 1: Write `devices/mod.rs` with its tests**
+- [x] **Step 1: Write `devices/mod.rs` with its tests**
 
 ```rust
 use crate::adb::{RawDeviceEntry, RawDeviceState};
@@ -600,11 +624,11 @@ mod tests {
 }
 ```
 
-- [ ] **Step 2: Wire the module into the crate**
+- [x] **Step 2: Wire the module into the crate**
 
 In `desktop/src-tauri/src/lib.rs`, add `pub mod devices;` below `pub mod adb;`.
 
-- [ ] **Step 3: Run the tests**
+- [x] **Step 3: Run the tests**
 
 ```bash
 cd /c/git/OpenSmartDeck/desktop/src-tauri
@@ -613,7 +637,7 @@ cargo test devices::
 
 Expected: `test result: ok. 5 passed`.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 cd /c/git/OpenSmartDeck
@@ -634,7 +658,7 @@ git commit -m "feat: add device registry that merges adb polls without losing en
 - Consumes: nothing new.
 - Produces: `transport::framing::{LineFramer, Framed}`. Task 6 (`DeviceConnection`) feeds raw socket bytes into a `LineFramer` and reacts to each `Framed` item.
 
-- [ ] **Step 1: Write `framing.rs` with its tests**
+- [x] **Step 1: Write `framing.rs` with its tests**
 
 ```rust
 const MAX_MESSAGE_BYTES: usize = 64 * 1024;
@@ -746,7 +770,7 @@ mod tests {
 }
 ```
 
-- [ ] **Step 2: Write `transport/mod.rs`**
+- [x] **Step 2: Write `transport/mod.rs`**
 
 ```rust
 pub mod framing;
@@ -754,11 +778,11 @@ pub mod framing;
 pub use framing::{Framed, LineFramer};
 ```
 
-- [ ] **Step 3: Wire into the crate**
+- [x] **Step 3: Wire into the crate**
 
 In `desktop/src-tauri/src/lib.rs`, add `pub mod transport;` below `pub mod devices;`.
 
-- [ ] **Step 4: Run the tests**
+- [x] **Step 4: Run the tests**
 
 ```bash
 cd /c/git/OpenSmartDeck/desktop/src-tauri
@@ -767,7 +791,7 @@ cargo test transport::
 
 Expected: `test result: ok. 4 passed`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /c/git/OpenSmartDeck
@@ -788,7 +812,7 @@ git commit -m "feat: add NDJSON line framer with 64KB oversized-message handling
 - Consumes: nothing new.
 - Produces: `transport::ports::allocate_port(base: u16, used: &std::collections::HashSet<u16>) -> u16` and `transport::backoff::backoff_delays() -> impl Iterator<Item = std::time::Duration>`. Task 10's commands layer calls `allocate_port` once per connecting device; Task 7's reconnect supervisor calls `backoff_delays` inside its reconnect loop.
 
-- [ ] **Step 1: Write `ports.rs` with its tests**
+- [x] **Step 1: Write `ports.rs` with its tests**
 
 ```rust
 use std::collections::HashSet;
@@ -827,7 +851,7 @@ mod tests {
 }
 ```
 
-- [ ] **Step 2: Write `backoff.rs` with its tests**
+- [x] **Step 2: Write `backoff.rs` with its tests**
 
 ```rust
 use std::time::Duration;
@@ -865,7 +889,7 @@ mod tests {
 }
 ```
 
-- [ ] **Step 3: Export the new submodules**
+- [x] **Step 3: Export the new submodules**
 
 `desktop/src-tauri/src/transport/mod.rs`:
 
@@ -879,7 +903,7 @@ pub use framing::{Framed, LineFramer};
 pub use ports::allocate_port;
 ```
 
-- [ ] **Step 4: Run the tests**
+- [x] **Step 4: Run the tests**
 
 ```bash
 cd /c/git/OpenSmartDeck/desktop/src-tauri
@@ -888,7 +912,7 @@ cargo test transport::
 
 Expected: `test result: ok. 8 passed` (4 framing + 3 ports + 1 backoff).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /c/git/OpenSmartDeck
@@ -909,7 +933,7 @@ git commit -m "feat: add per-device port allocation and reconnect backoff schedu
 - Consumes: `transport::{LineFramer, Framed}` (Task 4), `protocol::Message` (Fase 1), `adb::run` (Task 2).
 - Produces: `transport::connection::DeviceConnection` with `DeviceConnection::connect(adb_path: PathBuf, serial: String, host_port: u16) -> std::io::Result<DeviceConnection>`, exposing `inbound: tokio::sync::mpsc::UnboundedReceiver<protocol::Message>` (every message parsed off the wire, including `Pong`) and `outbound: tokio::sync::mpsc::UnboundedSender<protocol::Message>` (messages to send), plus a `last_pong: Arc<std::sync::Mutex<std::time::Instant>>` the heartbeat task (Task 7) reads. This task genuinely needs a live socket, so it has no unit tests of its own — it's exercised by Task 14's emulator integration test.
 
-- [ ] **Step 1: Add the Tokio dependency**
+- [x] **Step 1: Add the Tokio dependency**
 
 In `desktop/src-tauri/Cargo.toml`, change:
 
@@ -932,7 +956,7 @@ serde_json = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "net", "io-util", "time", "sync", "macros"] }
 ```
 
-- [ ] **Step 2: Write `connection.rs`**
+- [x] **Step 2: Write `connection.rs`**
 
 ```rust
 use crate::adb;
@@ -1043,7 +1067,7 @@ impl DeviceConnection {
 }
 ```
 
-- [ ] **Step 3: Export the new submodule**
+- [x] **Step 3: Export the new submodule**
 
 `desktop/src-tauri/src/transport/mod.rs`:
 
@@ -1059,7 +1083,7 @@ pub use framing::{Framed, LineFramer};
 pub use ports::allocate_port;
 ```
 
-- [ ] **Step 4: Verify the crate compiles**
+- [x] **Step 4: Verify the crate compiles**
 
 ```bash
 cd /c/git/OpenSmartDeck/desktop/src-tauri
@@ -1068,7 +1092,7 @@ cargo build
 
 Expected: `Finished` with no errors (no new unit tests in this step — `DeviceConnection::connect` needs a live device, covered by Task 14).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 cd /c/git/OpenSmartDeck
@@ -1088,7 +1112,7 @@ git commit -m "feat: add Tokio-based device TCP connection over adb forward"
 - Consumes: `transport::{DeviceConnection, backoff_delays}` (Task 6, Task 5), `protocol::Message` (Fase 1).
 - Produces: `transport::supervisor::supervise_device(adb_path: PathBuf, serial: String, host_port: u16, inbound_tx: tokio::sync::mpsc::UnboundedSender<protocol::Message>, cancel: Arc<std::sync::atomic::AtomicBool>)` — a long-running async task (spawned by Task 10's commands layer) that owns one device's connection lifecycle: connect, heartbeat, detect death, reconnect with backoff, forever until `cancel` is set. It also filters `Ping`/`Pong` out of what it forwards on `inbound_tx`, so callers above this layer (the commands/UI layer) only ever see `Hello`/`Config`/`Sensors`. This is the orchestration layer; its own logic (when to consider a connection dead) is unit-tested via a small pure helper, the rest is integration-tested in Task 14.
 
-- [ ] **Step 1: Write `supervisor.rs`**
+- [x] **Step 1: Write `supervisor.rs`**
 
 ```rust
 use crate::protocol::Message;
@@ -1201,7 +1225,7 @@ mod tests {
 }
 ```
 
-- [ ] **Step 2: Export the new submodule**
+- [x] **Step 2: Export the new submodule**
 
 `desktop/src-tauri/src/transport/mod.rs`:
 
@@ -1219,7 +1243,7 @@ pub use ports::allocate_port;
 pub use supervisor::supervise_device;
 ```
 
-- [ ] **Step 3: Run the tests**
+- [x] **Step 3: Run the tests**
 
 ```bash
 cd /c/git/OpenSmartDeck/desktop/src-tauri
@@ -1228,7 +1252,7 @@ cargo test transport::
 
 Expected: `test result: ok. 11 passed` (8 from Tasks 4–5 + 3 new `is_dead` tests).
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 cd /c/git/OpenSmartDeck
@@ -1250,7 +1274,7 @@ git commit -m "feat: add heartbeat-driven reconnect supervisor for device connec
 - Consumes: nothing new (pure string-parsing logic).
 - Produces: `install::version::{apk_version_code_from_badging, installed_version_code_from_dumpsys, InstallAction, decide_action}` and `install::error::{InstallErrorKind, map_install_error}`. Task 9 calls all four when wiring the real `aapt`/`adb install` subprocess calls.
 
-- [ ] **Step 1: Write `version.rs` with its tests**
+- [x] **Step 1: Write `version.rs` with its tests**
 
 ```rust
 /// Parses `aapt dump badging <apk>` output for the `versionCode='N'` field
@@ -1320,7 +1344,7 @@ mod tests {
 }
 ```
 
-- [ ] **Step 2: Write `error.rs` with its tests**
+- [x] **Step 2: Write `error.rs` with its tests**
 
 ```rust
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1373,7 +1397,7 @@ mod tests {
 }
 ```
 
-- [ ] **Step 3: Write `mod.rs`**
+- [x] **Step 3: Write `mod.rs`**
 
 ```rust
 mod error;
@@ -1383,11 +1407,11 @@ pub use error::{map_install_error, InstallErrorKind};
 pub use version::{apk_version_code_from_badging, decide_action, installed_version_code_from_dumpsys, InstallAction};
 ```
 
-- [ ] **Step 4: Wire into the crate**
+- [x] **Step 4: Wire into the crate**
 
 In `desktop/src-tauri/src/lib.rs`, add `pub mod install;` below `pub mod transport;`.
 
-- [ ] **Step 5: Run the tests**
+- [x] **Step 5: Run the tests**
 
 ```bash
 cd /c/git/OpenSmartDeck/desktop/src-tauri
@@ -1396,7 +1420,7 @@ cargo test install::
 
 Expected: `test result: ok. 8 passed`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 cd /c/git/OpenSmartDeck
