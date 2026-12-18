@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SensorsMessage",
+  "type": "object",
+  "required": ["type", "timestamp", "data"],
+  "properties": {
+    "type": { "const": "sensors" },
+    "timestamp": { "type": "integer" },
+    "data": {
+      "type": "object",
+      "properties": {
+        "cpu_usage": { "type": ["number", "null"] },
+        "cpu_temperature": { "type": ["number", "null"] },
+        "gpu_usage": { "type": ["number", "null"] },
+        "gpu_temperature": { "type": ["number", "null"] },
+        "ram_usage": { "type": ["number", "null"] },
+        "ram_used_mb": { "type": ["integer", "null"] },
+        "ram_total_mb": { "type": ["integer", "null"] },
+        "disk_usage": { "type": ["number", "null"] },
+        "network_download_bps": { "type": ["integer", "null"] },
+        "network_upload_bps": { "type": ["integer", "null"] }
+      }
+    }
+  }
+}

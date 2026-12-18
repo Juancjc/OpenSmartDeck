@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HelloMessage",
+  "type": "object",
+  "required": ["type", "protocol_version", "device"],
+  "properties": {
+    "type": { "const": "hello" },
+    "protocol_version": { "type": "integer", "minimum": 1 },
+    "device": {
+      "type": "object",
+      "required": ["model", "android_version", "api_level", "width", "height", "density", "orientation"],
+      "properties": {
+        "model": { "type": "string" },
+        "android_version": { "type": "string" },
+        "api_level": { "type": "integer" },
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "density": { "type": "integer" },
+        "orientation": { "enum": ["portrait", "landscape"] }
+      }
+    }
+  }
+}

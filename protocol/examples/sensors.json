@@ -1,0 +1,16 @@
+{
+  "type": "sensors",
+  "timestamp": 1790000000,
+  "data": {
+    "cpu_usage": 35.2,
+    "cpu_temperature": 52.0,
+    "gpu_usage": 68.5,
+    "gpu_temperature": 65.0,
+    "ram_usage": 42.5,
+    "ram_used_mb": 13926,
+    "ram_total_mb": 32768,
+    "disk_usage": 48.0,
+    "network_download_bps": 1048576,
+    "network_upload_bps": 131072
+  }
+}

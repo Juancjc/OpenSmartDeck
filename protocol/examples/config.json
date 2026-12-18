@@ -1,0 +1,5 @@
+{
+  "type": "config",
+  "orientation": "landscape",
+  "refresh_interval_ms": 1000
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ConfigMessage",
+  "type": "object",
+  "required": ["type", "orientation", "refresh_interval_ms"],
+  "properties": {
+    "type": { "const": "config" },
+    "orientation": { "enum": ["portrait", "landscape"] },
+    "refresh_interval_ms": { "type": "integer", "minimum": 100 }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "hello",
+  "protocol_version": 1,
+  "device": {
+    "model": "Android Tablet",
+    "android_version": "4.1",
+    "api_level": 16,
+    "width": 800,
+    "height": 480,
+    "density": 160,
+    "orientation": "landscape"
+  }
+}
