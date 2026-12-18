@@ -1,4 +1,4 @@
-mod protocol;
+pub mod protocol;
 
 fn protocol_version() -> u32 {
     protocol::PROTOCOL_VERSION
