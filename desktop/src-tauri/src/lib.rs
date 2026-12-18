@@ -1,3 +1,4 @@
+pub mod adb;
 pub mod protocol;
 
 fn protocol_version() -> u32 {
