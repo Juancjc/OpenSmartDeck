@@ -1,0 +1,21 @@
+# Rust / Tauri
+/desktop/src-tauri/target/
+/desktop/node_modules/
+/desktop/dist/
+
+# Android / Gradle
+/android/**/build/
+/android/.gradle/
+/android/local.properties
+/android/app/.cxx/
+
+# Keep the embedded APK artifact tracked, ignore stray build output elsewhere
+*.apk
+!/resources/apk/*.apk
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
