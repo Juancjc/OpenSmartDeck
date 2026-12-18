@@ -1,16 +1,29 @@
 mod protocol;
 
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+fn protocol_version() -> u32 {
+    protocol::PROTOCOL_VERSION
+}
+
 #[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
+fn get_protocol_version() -> u32 {
+    protocol_version()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![greet])
+        .invoke_handler(tauri::generate_handler![get_protocol_version])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod lib_tests {
+    use super::*;
+
+    #[test]
+    fn protocol_version_matches_module_constant() {
+        assert_eq!(protocol_version(), protocol::PROTOCOL_VERSION);
+    }
 }
